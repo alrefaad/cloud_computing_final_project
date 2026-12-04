@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Upload retail data</h1>
+<p>Choose a households, products or transactions CSV up to 10 MB. Upload new households and products before their transactions. The app retains the last seven days of August through December in each year.</p>
+{% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+{% if uploaded_count %}<p>Saved {{ uploaded_count }} record(s) to {{ uploaded_table }}. <a href="{{ url_for('search') }}">Search transactions</a></p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <p><label>Table <select class="form-select" name="table" required><option value="households">Households</option><option value="products">Products</option><option value="transactions" selected>Transactions</option></select></label></p>
+  <p><label>CSV file <input class="form-control" type="file" name="file" accept=".csv,text/csv" required></label></p>
+  <button class="btn btn-primary" type="submit">Upload</button>
+</form>
+{% endblock %}

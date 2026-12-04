@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Retail Dashboard</h2>
+<p>Analyzing the last seven days of August through December in the available years.</p>
+
+<form class="d-flex flex-wrap gap-2 align-items-end mb-3" method="get">
+    <label>Year <select class="form-select" name="year">
+        <option value="">All years</option>
+        {% for year in years %}
+        <option value="{{ year }}" {% if filters.get('year') == year|string %}selected{% endif %}>
+            {{ year }}
+        </option>
+        {% endfor %}
+    </select></label>
+
+    <label>Region <select class="form-select" name="region">
+        <option value="">All regions</option>
+        {% for region in regions %}
+        <option {% if filters.get('region') == region %}selected{% endif %}>
+            {{ region }}
+        </option>
+        {% endfor %}
+    </select></label>
+    <label>Month <input class="form-control" name="month" type="number" min="1" max="12" value="{{ filters.get('month', '') }}"></label>
+    <label>Department <input class="form-control" name="department" value="{{ filters.get('department', '') }}"></label>
+    <button class="btn btn-primary">Filter</button>
+</form>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <h4>${{ "{:,.2f}".format(spend) }}</h4>
+        Total spending
+    </div>
+    <div class="col">
+        <h4>{{ "{:,}".format(baskets) }}</h4>
+        Baskets
+    </div>
+    <div class="col">
+        <h4>{{ "{:,}".format(households) }}</h4>
+        Active households
+    </div>
+    <div class="col">
+        <h4>${{ "{:,.2f}".format(averageBasket) }}</h4>
+        Average basket value
+    </div>
+</div>
+
+
+{% if monthly %}
+<div class="border rounded bg-white mb-3">{{ spendingChart|safe }}</div>
+<div class="border rounded bg-white mb-3">{{ commodityChart|safe }}</div>
+{% endif %}
+<h3>Monthly spending</h3>
+<ul>
+{% for row in monthly %}<li>{{ row.PURCHASE_DATE }} — ${{ '%.2f'|format(row.SPEND) }}</li>
+{% else %}<li>No matching transactions.</li>{% endfor %}
+</ul>
+<h3>Top commodities</h3>
+<ul>
+{% for row in commodities %}<li>{{ row.COMMODITY }} — ${{ '%.2f'|format(row.SPEND) }}</li>
+{% endfor %}
+</ul>
+
+<p>
+    Higher-spending months can help identify periods for increased inventory.
+    High-revenue commodities should be prioritized for product availability
+    and promotions.
+</p>
+
+{% endblock %}

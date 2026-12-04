@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Retail Analytics</h1>
+{% if session.get('username') %}
+<p>Signed in as {{ session['username'] }}.</p>
+{% else %}
+<p>Log in to search transactions, upload a CSV, and view retail analysis.</p>
+{% endif %}
+{% endblock %}

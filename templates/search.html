@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search transactions</h1>
+{% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+<form class="d-flex flex-wrap gap-2 align-items-end mb-3" method="get">
+  <label>Household ID <input class="form-control" type="search" name="household" inputmode="numeric" value="{{ household }}" required></label>
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+{% if rows %}
+<p>Showing {{ rows|length }} of {{ count }} transactions.</p>
+<div class="table-responsive">
+<table class="table table-striped table-sm align-middle">
+  <thead><tr><th>Household</th><th>Basket</th><th>Date</th><th>Product</th><th>Department</th><th>Commodity</th><th>Units</th><th>Spend</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr><td>{{ row.HSHD_NUM }}</td><td>{{ row.BASKET_NUM }}</td><td>{{ row.PURCHASE_DATE.strftime('%Y-%m-%d') }}</td>
+        <td>{{ row.PRODUCT_NUM }}</td><td>{{ row.DEPARTMENT }}</td><td>{{ row.COMMODITY }}</td>
+        <td>{{ row.UNITS }}</td><td>${{ '%.2f'|format(row.SPEND) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page_count > 1 %}
+<p>
+  {% if page > 1 %}<a href="{{ url_for('search', household=household, page=page - 1) }}">Previous</a>{% endif %}
+  Page {{ page }} of {{ page_count }}
+  {% if page < page_count %}<a href="{{ url_for('search', household=household, page=page + 1) }}">Next</a>{% endif %}
+</p>
+{% endif %}
+{% elif count is defined %}
+<p>No matching transactions.</p>
+{% endif %}
+{% endblock %}

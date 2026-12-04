@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Weather and Demand Forecasting</h2>
+
+<p>
+    Analyzing the relationship between weather and non-water beverage demand
+    using historical weather data from Open-Meteo.
+</p>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <h4>{{ "%.2f"|format(temperatureCorrelation) }}</h4>
+        Temperature correlation
+    </div>
+    <div class="col">
+        <h4>{{ "%.2f"|format(precipitationCorrelation) }}</h4>
+        Precipitation correlation
+    </div>
+    <div class="col">
+        <h4>{{ "%.2f"|format(baselineMAE) }}</h4>
+        Baseline MAE
+    </div>
+    <div class="col">
+        <h4>{{ "%.2f"|format(weatherMAE) }}</h4>
+        Weather model MAE
+    </div>
+</div>
+
+
+<div class="border rounded bg-white mb-3">{{ weatherChart|safe }}</div>
+<div class="border rounded bg-white mb-3">{{ forecastChart|safe }}</div>
+
+<p>
+    <strong>Method:</strong> Linear Regression models were trained on 2018
+    data and evaluated on 2019 data. The baseline uses month, day of week
+    and region, while the weather model also uses temperature and
+    precipitation. MAE measures prediction error in units per region per day.
+    The table shows daily totals across all regions.
+</p>
+
+<p>
+    <strong>Finding:</strong>
+    {% if weatherMAE < baselineMAE %}
+        Including weather data improved demand predictions.
+        Retailers could use weather forecasts to improve inventory
+        planning and product availability.
+    {% else %}
+        Including weather data did not improve demand predictions.
+        Retailers should prioritize existing seasonal and regional
+        purchasing patterns when planning inventory.
+    {% endif %}
+</p>
+
+<p>
+    <strong>Limitation:</strong> Weather data represents New York, Los Angeles,
+    Atlanta and Chicago as approximations for the four store regions.
+    Exact store locations are unavailable.
+</p>
+
+<h3>Actual and predicted demand (2019)</h3>
+<div class="table-responsive">
+<table class="table table-striped table-sm align-middle">
+  <thead><tr><th>Date</th><th>Actual units</th><th>Predicted units</th></tr></thead>
+  <tbody>
+  {% for row in dailyResults %}
+    <tr><td>{{ row.PURCHASE_DATE }}</td><td>{{ row.Actual }}</td><td>{{ '%.1f'|format(row.Predicted) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

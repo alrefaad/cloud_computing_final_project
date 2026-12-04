@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Basket Analysis</h2>
+<p>Top commodity associations with at least 1% support, ranked by lift.</p>
+
+<div class="table-responsive">
+<table class="table table-striped table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Commodity A</th>
+            <th>Commodity B</th>
+            <th>Baskets</th>
+            <th>Support</th>
+            <th>Confidence (A → B)</th>
+            <th>Lift</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for rule in rules %}
+        <tr>
+            <td>{{ rule.a }}</td>
+            <td>{{ rule.b }}</td>
+            <td>{{ rule.count }}</td>
+            <td>{{ "%.2f"|format(rule.support) }}%</td>
+            <td>{{ "%.2f"|format(rule.confidence) }}%</td>
+            <td>{{ "%.2f"|format(rule.lift) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if rules %}
+<p>
+    <strong>Finding:</strong>
+    {{ rules[0].a }} and {{ rules[0].b }} are purchased together
+    {{ "%.2f"|format(rules[0].lift) }} times as often as expected
+    if their purchases were independent.
+</p>
+<p>
+    Retailers can place these commodities near each other,
+    offer bundled discounts, or recommend one when a customer
+    purchases the other.
+</p>
+{% else %}
+<p>No commodity pairs meet the minimum support and lift requirements.</p>
+{% endif %}
+
+{% endblock %}
